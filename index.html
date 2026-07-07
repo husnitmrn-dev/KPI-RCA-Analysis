@@ -20,13 +20,9 @@
        .control-group { margin-bottom: 16px; }
        .control-group:last-child { margin-bottom: 0; }
        .control-label { font-weight: 600; margin-bottom: 8px; display: block; font-size: 14px; color: var(--muted); }
-       .select2-container--default.select2-selection--multiple {
-            border: 2px solid var(--border); border-radius: 10px; padding: 6px; min-height: 48px;
-        }
-       .select2-container--default.select2-container--focus.select2-selection--multiple { border-color: var(--primary); }
-       .select2-container--default.select2-selection--single {
-            border: 2px solid var(--border); border-radius: 10px; height: 48px; padding: 10px;
-        }
+       .select2-container--default .select2-selection--multiple { border: 2px solid var(--border); border-radius: 10px; padding: 6px; min-height: 48px; }
+       .select2-container--default.select2-container--focus .select2-selection--multiple { border-color: var(--primary); }
+       .select2-container--default .select2-selection--single { border: 2px solid var(--border); border-radius: 10px; height: 48px; padding: 10px; }
        .main-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
        .detail-area { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 20px; }
        .kpi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid var(--border); }
@@ -44,17 +40,10 @@
        .level-3 { border-color: var(--primary); background: #f0f9ff; }
        .level-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; }
        .term { border-bottom: 2px dotted var(--primary); cursor: help; position: relative; font-weight: 600; color: #0369a1; }
-       .tooltip {
-            visibility: hidden; width: 280px; background: #1e293b; color: #fff; text-align: left;
-            border-radius: 8px; padding: 12px; position: absolute; z-index: 10; bottom: 125%; left: 50%;
-            margin-left: -140px; opacity: 0; transition: opacity 0.3s; font-size: 13px; font-weight: 400; line-height: 1.5;
-        }
-       .term:hover.tooltip { visibility: visible; opacity: 1; }
+       .tooltip { visibility: hidden; width: 280px; background: #1e293b; color: #fff; text-align: left; border-radius: 8px; padding: 12px; position: absolute; z-index: 10; bottom: 125%; left: 50%; margin-left: -140px; opacity: 0; transition: opacity 0.3s; font-size: 13px; font-weight: 400; line-height: 1.5; }
+       .term:hover .tooltip { visibility: visible; opacity: 1; }
        .step-card { background: var(--bg); padding: 16px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border); }
-       .step-num {
-            display: inline-flex; width: 28px; height: 28px; background: var(--primary); color: white;
-            border-radius: 50%; align-items: center; justify-content: center; font-weight: 700; margin-right: 10px; font-size: 14px;
-        }
+       .step-num { display: inline-flex; width: 28px; height: 28px; background: var(--primary); color: white; border-radius: 50%; align-items: center; justify-content: center; font-weight: 700; margin-right: 10px; font-size: 14px; }
        .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
        .check-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
        .empty-state { text-align: center; padding: 60px; color: var(--muted); background: var(--card); border-radius: 16px; border: 1px solid var(--border); }
@@ -66,7 +55,7 @@
     <div class="container">
         <header>
             <h1>🩺 KPI Doctor 4G/2G</h1>
-            <p class="subtitle">Pilih 1 atau banyak KPI sekaligus. Istilah teknis udah dijelasin, handling step-by-step.</p>
+            <p class="subtitle">26 KPI Lengkap: Pilih multi KPI, analisa akar masalah + step handling. Istilah udah dijelasin.</p>
         </header>
 
         <div class="controls">
@@ -77,13 +66,14 @@
             <div class="control-group">
                 <label class="control-label">2. Filter Kategori - Opsional</label>
                 <select id="domainFilter" style="width: 100%">
-                    <option value="all">Tampilkan Semua Kategori</option>
+                    <option value="all">Tampilkan Semua 26 KPI</option>
                     <option value="Availability">1. Availability - Site Hidup/Mati</option>
                     <option value="Accessibility">2. Accessibility - User Bisa Masuk</option>
                     <option value="Retainability">3. Retainability - User Ga Drop</option>
                     <option value="Mobility">4. Mobility - Handover Lancar</option>
                     <option value="Quality">5. Quality - Kualitas RF & Speed</option>
                     <option value="Traffic">6. Traffic - Beban & Kapasitas</option>
+                    <option value="2G">7. 2G Specific</option>
                 </select>
             </div>
             <button class="btn-clear" onclick="clearSelection()">Clear Semua Pilihan</button>
@@ -92,7 +82,7 @@
         <div class="main-grid" id="detailContainer">
             <div class="empty-state">
                 <h3>👆 Pilih KPI di dropdown atas</h3>
-                <p>Kamu bisa pilih beberapa KPI sekaligus buat dibandingin root cause & handling-nya</p>
+                <p>26 KPI dari list kamu udah masuk semua. Bisa pilih beberapa sekaligus buat analisa barengan</p>
             </div>
         </div>
     </div>
@@ -107,47 +97,31 @@ const glossary = {
     "CQI": "Channel Quality Indicator - Nilai 0-15 dari HP ke BTS. Makin tinggi makin bagus. CQI <7 = sinyal jelek.",
     "SINR": "Signal to Interference + Noise Ratio - Rasio sinyal vs gangguan. Di atas 10 dB = bagus.",
     "RSRP": "Reference Signal Received Power - Kekuatan sinyal 4G. Di atas -100 dBm = bagus, di bawah -110 dBm = jelek.",
+    "RSRQ": "Reference Signal Received Quality - Kualitas sinyal 4G. Di atas -10 dB = bagus.",
     "PRB": "Physical Resource Block - Kapasitas BTS. Utilization >80% = BTS udah penuh.",
     "TWAMP": "Two-Way Active Measurement Protocol - Tool cek kualitas transmisi. Packet loss harus <0.01%",
     "TTI Bundling": "Fitur buat naikin coverage uplink di cell edge. HP kirim data berulang biar BTS denger.",
     "PCI": "Physical Cell Identity - KTP-nya BTS. Kalau sama dengan tetangga = interference.",
     "ANR": "Automatic Neighbor Relation - Fitur BTS otomatis cari tetangga. Kalau mati = HO sering gagal.",
     "VoLTE": "Voice over LTE - Telpon via 4G. Kalau jelek = suara putus-putus, delay.",
-    "CSSR": "Call Setup Success Rate - % keberhasilan panggilan nyambung. Di bawah 98% = jelek."
+    "CSSR": "Call Setup Success Rate - % keberhasilan panggilan nyambung. Di bawah 98% = jelek.",
+    "QPSK": "Quadrature Phase Shift Keying - Modulasi paling rendah. Kalau dominan QPSK = SINR jelek.",
+    "SDCCH": "Stand-alone Dedicated Control Channel - Channel buat SMS & setup call di 2G. Blocking = user ga bisa SMS/telpon.",
+    "VSWR": "Voltage Standing Wave Ratio - Ukur kualitas kabel antenna. >1.5 = ada masalah di feeder/antenna.",
+    "TA": "Timing Advance - Jarak HP ke BTS. TA=0 berarti <78m, TA=10 berarti ~780m.",
+    "RLF": "Radio Link Failure - HP kehilangan sinyal total dari BTS. Penyebab drop paling umum.",
+    "TCH": "Traffic Channel - Channel buat telpon di 2G. Congestion = user ga bisa telpon.",
+    "UL RSSI": "Uplink Received Signal Strength Indicator - Kekuatan sinyal dari HP ke BTS. >-100 dBm = ada interference.",
+    "MIMO": "Multiple Input Multiple Output - Teknologi antenna 2T2R/4T4R. Rank2 harus >20% biar speed kenceng.",
+    "QoS": "Quality of Service - Aturan prioritas data. QCI1 = VoLTE, QCI9 = internet biasa.",
+    "16QAM": "16 Quadrature Amplitude Modulation - Modulasi menengah. SINR 10-20 dB.",
+    "64QAM": "64 Quadrature Amplitude Modulation - Modulasi tinggi. SINR >20 dB. Speed kenceng.",
+    "256QAM": "256 Quadrature Amplitude Modulation - Modulasi paling tinggi. SINR >25 dB. Perlu RF sangat bagus."
 };
 
 const kpiData = {
-    "VoLTE DL/UL Packet Loss Ratio": {
-        domain: "Quality",
-        gejala: "User komplain suara putus-putus, robot, atau delay pas telponan VoLTE. Di KPI, nilai Packet Loss >1%",
-        level1: ["Packet Loss tinggi di sisi TWAMP >0.05%", "UL RSRP jelek dari drive test, <-110 dBm", "CQI dominan <7 sebanyak >30%"],
-        level2: ["Interference Uplink tinggi karena ada external interference atau PIM", "Transmisi FO/MW ada packet loss - BER tinggi", "User mayoritas di cell edge tapi TTI Bundling belum aktif", "Coverage overshooting - sinyal numpuk dari site jauh"],
-        level3: "Akar masalah 70% dari kasus ini: Kualitas transmisi jelek ATAU interference uplink. Sisanya parameter RF belum optimal.",
-        handling: [
-            {step: "Cek Transmisi Dulu", desc: "Ping & TWAMP ke eNB. Target: Latency <10ms, Loss <0.01%, Jitter <5ms. Kalau jelek, eskalasi tim FO/MW. Ini paling cepat solve 50% kasus."},
-            {step: "Cek Interference UL", desc: "Buka Cell PRB Interference di U2020. Kalau RSSI > -100 dBm di PRB idle, berarti ada interference. Minta tim RF scan pake spectrum analyzer."},
-            {step: "Audit Parameter VoLTE", desc: "Pastikan TTI Bundling=ON, RoHC=ON. Untuk cell edge, aktifkan UL CoMP kalau ada."},
-            {step: "Optim RF", desc: "Kalau CQI jelek, turunin tilt 2 derajat atau kecilin power 1 dB biar ga overshoot. Cek PCI conflict juga."}
-        ],
-        checklist: ["TWAMP Loss <0.01%", "UL RSSI Idle < -105 dBm", "CQI>=7 harus >70%", "TTI Bundling = ON", "Jitter <20ms"]
-    },
-    "HOSR (Intra + Inter, LTE to LTE)": {
-        domain: "Mobility",
-        gejala: "HP sering drop pas lagi jalan/mobil. Di KPI HOSR <95%. User komplain data putus pas pindah area.",
-        level1: ["HO Preparation Fail tinggi - artinya BTS gagal nego sama tetangga", "HO Execution Fail tinggi - artinya udah nego tapi HP gagal pindah", "Banyak 'Missing Neighbor' di log CHR"],
-        level2: ["PCI Conflict - ID BTS sama dengan tetangga, HP bingung", "X2 Link down - jalur komunikasi antar BTS putus", "Coverage hole di perbatasan cell - RSRP drop <-120 dBm", "ANR tidak jalan, jadi neighbor list ga update"],
-        level3: "Akar masalah paling umum: Neighbor list ga lengkap + PCI conflict. Ini 60% penyebab HOSR jelek.",
-        handling: [
-            {step: "Audit Neighbor", desc: "Jalankan ANR manual atau cek NCL. Pastiin semua tetangga 1st tier udah masuk. Cek juga HO ke 3G/2G."},
-            {step: "Cek PCI Plan", desc: "Pake tool PCI Planner. Jarak PCI reuse minimal 5 km. Kalau conflict, ganti PCI saat jam sepi trafik."},
-            {step: "Drive Test Perbatasan", desc: "Fokus di area HO fail tinggi. Kalau RSRP <-115 dBm, perlu tambah neighbor atau optim tilt."},
-            {step: "Cek X2 & T304", desc: "Pastikan status X2=Available di WebLMT. Timer T304 jangan terlalu pendek, set 200ms."}
-        ],
-        checklist: ["ANR Status = ON", "PCI Conflict = 0", "X2 State = Available", "Missing Neighbor <5", "RSRP border > -110 dBm"]
-    },
     "Cell Availability": {
-        domain: "Availability",
-        gejala: "Site down total di OSS. KPI Availability <99%. User komplain ga ada sinyal sama sekali.",
+        domain: "Availability", gejala: "Site down total di OSS. KPI Availability <99%. User komplain ga ada sinyal sama sekali.",
         level1: ["Alarm Critical: Power Fail, Transmission Fail, HW Fault", "Cell Admin State = Locked", "VSWR Alarm >1.5"],
         level2: ["PLN mati & battery backup habis >4 jam", "FO cut atau MW degradasi karena hujan", "RRU/BBU rusak, Rectifier fail", "License expired"],
         level3: "Akar masalah 80%: Power & Transmisi. Kalau 2 ini OK, baru cek Hardware BTS.",
@@ -159,68 +133,360 @@ const kpiData = {
         ],
         checklist: ["PLN Status", "Battery >47V", "TX Ping OK", "No Critical Alarm", "Cell Unlocked"]
     },
-    "CQI": {
-        domain: "Quality",
-        gejala: "Speed internet user lemot padahal sinyal 4G full bar. Di KPI, CQI <7 dominan >40%.",
-        level1: ["SINR rata-rata <5 dB", "RSRP bagus tapi CQI jelek = ada interference", "Rank1 dominan >80%"],
-        level2: ["Interference Downlink dari BTS tetangga karena overshooting", "External interference - ada repeater ilegal/Jammer", "User mayoritas indoor, tembus gedung jelek", "MIMO 2x2 rusak, cuma jalan 1T1R"],
-        level3: "Akar masalah: 60% karena interference. CQI itu efek, penyebabnya SINR jelek.",
+    "DL + UL Payload (GByte)": {
+        domain: "Traffic", gejala: "Trafik data turun drastis dibanding kemarin/minggu lalu padahal user banyak. Revenue drop.",
+        level1: ["RRC User banyak tapi payload kecil = user idle/throttling", "Payload pindah ke neighbor cell", "Cell bar"],
+        level2: ["QoS policy throttling dari PCRF", "Overshooting - user ambil sinyal jauh", "Issue PGW/SGW core", "Konten lokal down"],
+        level3: "Akar masalah: Cek dulu user behavior. Kalau user banyak tapi sepi, berarti ada QoS/throttling atau core issue.",
         handling: [
-            {step: "Plot CQI vs TA", desc: "Kalau CQI jelek di TA jauh, berarti overshooting. Turunin electrical tilt 2-4 derajat."},
-            {step: "Cek Interference", desc: "Scan DL interference di PRB. Kalau ada, cek PCI & power tetangga. Bisa juga external, perlu sweep area."},
-            {step: "Cek HW MIMO", desc: "Pastikan status 2T2R OK di WebLMT. Kalau Rank2=0%, cek kabel feeder & RRU."},
-            {step: "Solusi Indoor", desc: "Kalau user indoor dominan, propose smallcell/IBS. Sementara optim power +3dB."}
+            {step: "Bandingin Trend", desc: "Cek 7 hari ke belakang & bandingin sama neighbor. Kalau cuma cell ini yang turun, berarti cell issue. Kalau semua turun, berarti area issue."},
+            {step: "Cek RRC vs Payload", desc: "Rumus: Payload per User = Total GB / Avg RRC. Kalau <10MB/user, cek QoS policy di PCRF."},
+            {step: "Cek Coverage", desc: "Drive test cek TA distribution. Kalau TA >20 dominan, berarti overshooting. Perlu downtilt."},
+            {step: "Koordinasi Core", desc: "Minta Core team cek PGW throughput & GTPU error."}
         ],
-        checklist: ["CQI>=7 harus >60%", "SINR >5 dB", "Rank2 >20%", "Overlap <20%", "No External Interference"]
+        checklist: ["Trend 7 hari normal", "Payload/user >50MB", "TA <15 dominan", "PGW Util <80%"]
+    },
+    "VoLTE Traffic": {
+        domain: "Traffic", gejala: "User ga bisa telpon via 4G, fallback ke 3G/2G terus. KPI VoLTE Traffic Erl turun.",
+        level1: ["IMS alarm P-CSCF down", "VoLTE license expired", "UE capability VoLTE <20%", "SRVCC fail tinggi"],
+        level2: ["IMS core issue", "Feature VoLTE disabled di eNB", "User HP jadul ga support VoLTE", "Parameter QCI1 salah"],
+        level3: "Akar masalah: 60% IMS core, 30% feature/license, 10% UE capability.",
+        handling: [
+            {step: "Cek IMS Health", desc: "Koordinasi tim IMS. Cek P-CSCF, S-CSCF, TAS alarm. Cek VoLTE Registration Success Rate."},
+            {step: "Cek License & Feature", desc: "Di eNB: LST LICENSE, cek VoLTE valid. LST CELLALGOSWITCH, pastikan VoLTE=ON."},
+            {step: "Sample UE Trace", desc: "Ambil 100 trace, cek % VoLTE capable. Kalau <30%, berarti memang UE issue."},
+            {step: "Optim SRVCC", desc: "Kalau SRVCC fail >5%, optim neighbor 2G/3G. Cek B1/B2 threshold."}
+        ],
+        checklist: ["IMS No Alarm", "VoLTE License Valid", "UE Capable >50%", "SRVCC SR >95%"]
+    },
+    "RRC User": {
+        domain: "Traffic", gejala: "RRC User tembus >90% license. KPI RRC SR turun karena congestion. User susah masuk.",
+        level1: ["RRC Rejection Cause: Congestion", "CPU BBU Load >80%", "License utilization >95%"],
+        level2: ["Overshooting - ambil user area luas", "Event/keramaian di area", "Parameter idle mode salah - qRxLevMin terlalu rendah", "Neighbor cell down"],
+        level3: "Akar masalah: Cell kebanyakan user. Solusi: expansion atau load balance.",
+        handling: [
+            {step: "Cek Congestion Point", desc: "Kalau RRC > license, ajukan expansion. Kalau CPU >80%, cek software bug atau tambah BBU."},
+            {step: "Audit Idle Parameter", desc: "Cek qRxLevMin, sIntraSearch, cellReselectionPriority. Jangan terlalu gampang masuk cell."},
+            {step: "Optim Coverage", desc: "Cek TA distribution. Kalau TA jauh dominan, downtilt 2-4 derajat atau kecilin power."},
+            {step: "Load Balance", desc: "Aktifkan MLB dengan neighbor. Set cellIndividualOffset biar user pindah ke tetangga."}
+        ],
+        checklist: ["RRC User <80% License", "CPU <70%", "TA <10 dominan", "MLB = ON"]
+    },
+    "VoLTE User": {
+        domain: "Traffic", gejala: "Jumlah user VoLTE aktif rendah padahal VoLTE traffic ada. Atau sebaliknya.",
+        level1: ["Counter VoLTE User vs VoLTE Traffic ga sinkron", "VoLTE Mute Call tinggi"],
+        level2: ["Definisi counter beda vendor", "Mute call karena RTP packet loss", "UE issue"],
+        level3: "Akar masalah: Biasanya definisi KPI atau mute call karena packet loss.",
+        handling: [
+            {step: "Cek Definisi Counter", desc: "Huawei vs ZTE vs Ericsson beda cara hitung VoLTE User. Samakan dulu."},
+            {step: "Cek Mute Call", desc: "Kalau mute call >2%, cek VoLTE Packet Loss. Balik ke handling packet loss."},
+            {step: "Trace Sample", desc: "Pastikan QCI1 bearer establish bener."}
+        ],
+        checklist: ["Definisi counter sama", "Mute Call <1%", "QCI1 Setup SR >99%"]
+    },
+    "DL User throughput": {
+        domain: "Quality", gejala: "Speed download user lemot. KPI DL User Throughput <2 Mbps. User komplain YouTube buffering.",
+        level1: ["CQI <7 dominan >40%", "PRB Utilization >80%", "Rank1 >80%", "QPSK >50%"],
+        level2: ["SINR jelek karena interference", "Congestion PRB penuh", "MIMO ga jalan", "Transmisi packet loss"],
+        level3: "Akar masalah: 50% RF jelek, 40% congestion, 10% TX.",
+        handling: [
+            {step: "Cek PRB Load", desc: "Kalau DL PRB >80%, berarti congestion. Perlu expansion atau offload ke WiFi/L900."},
+            {step: "Cek CQI Distribution", desc: "Kalau CQI jelek, optim RF. Balik ke handling CQI."},
+            {step: "Cek MIMO", desc: "Pastikan Rank2 >20%, TM3/TM4 aktif. Cek alarm RRU 2T2R."},
+            {step: "Cek TX", desc: "TWAMP loss <0.01%. Kalau jelek, throughput pasti drop."}
+        ],
+        checklist: ["DL PRB <70%", "CQI>=7 >60%", "Rank2 >20%", "TX Loss <0.01%"]
+    },
+    "UL User throughput": {
+        domain: "Quality", gejala: "Upload foto/video lemot. Live IG putus-putus. KPI UL Throughput <500 Kbps.",
+        level1: ["PUSCH SINR <0 dB", "UL RSSI > -100 dBm", "TTI Bundling OFF", "UL PRB Utilization >70%"],
+        level2: ["Interference UL tinggi", "User cell edge", "Power control salah", "Congestion UL"],
+        level3: "Akar masalah: 70% interference UL + user cell edge. UL lebih susah dari DL.",
+        handling: [
+            {step: "Cek UL Interference", desc: "Di U2020 cek UL RSSI per PRB. Kalau idle > -105 dBm, ada interference. Scan external."},
+            {step: "Aktifkan TTI Bundling", desc: "Wajib ON untuk cell edge. LST CELLALGOSWITCH: TTI_BUNDLING=1."},
+            {step: "Optim Power Control", desc: "Tuning p0NominalPUSCH, alpha. Jangan terlalu agresif biar ga interference."},
+            {step: "Cek UL Congestion", desc: "Kalau UL PRB >70%, perlu expansion. UL lebih gampang penuh dari DL."}
+        ],
+        checklist: ["UL RSSI Idle < -105 dBm", "TTI Bundling = ON", "PUSCH SINR >0 dB", "UL PRB <60%"]
+    },
+    "VoLTE DL packet loss Ratio": {
+        domain: "Quality", gejala: "Suara telpon VoLTE putus-putus dari arah lawan bicara. KPI DL Packet Loss >1%",
+        level1: ["TWAMP DL Loss >0.05%", "CQI jelek", "DL SINR <5 dB"],
+        level2: ["Transmisi downlink ada loss", "Interference DL", "Overshooting"],
+        level3: "Akar masalah: TX atau RF. Cek TX dulu karena lebih cepat.",
+        handling: [
+            {step: "Cek TWAMP", desc: "Fokus DL direction. Kalau loss >0.01%, eskalasi FO/MW langsung."},
+            {step: "Cek CQI & SINR", desc: "Kalau jelek, optim RF. Downtilt atau ganti PCI."},
+            {step: "Cek QCI1 Priority", desc: "Pastikan QCI1 dapat priority tertinggi di scheduler."}
+        ],
+        checklist: ["TWAMP DL Loss <0.01%", "CQI>=7 >70%", "QCI1 Priority = 1"]
+    },
+    "VoLTE UL packet loss Ratio": {
+        domain: "Quality", gejala: "Suara kita putus-putus di lawan bicara. KPI UL Packet Loss >1%",
+        level1: ["TWAMP UL Loss >0.05%", "PUSCH SINR <0 dB", "UL RSSI > -100 dBm"],
+        level2: ["Transmisi uplink ada loss", "Interference UL", "User cell edge tanpa TTI Bundling"],
+        level3: "Akar masalah: 60% interference UL, 30% TX, 10% parameter.",
+        handling: [
+            {step: "Cek TWAMP UL", desc: "Kalau loss >0.01%, eskalasi FO/MW."},
+            {step: "Cek UL Interference", desc: "Scan spectrum. Kalau ada, cari sumber external atau PIM."},
+            {step: "Aktifkan TTI Bundling", desc: "Wajib untuk VoLTE cell edge."},
+            {step: "Cek Jitter", desc: "VoLTE jitter harus <20ms. Kalau >40ms, suara robot."}
+        ],
+        checklist: ["TWAMP UL Loss <0.01%", "UL RSSI < -105 dBm", "TTI Bundling = ON", "Jitter <20ms"]
+    },
+    "2G Availability Rate": {
+        domain: "2G", gejala: "BTS 2G down. KPI Availability <99%. User ga bisa telpon/SMS.",
+        level1: ["BTS Alarm: Power, LAPD, TRX Fault", "Abis Link Down"],
+        level2: ["PLN mati", "E1 error", "TRX rusak"],
+        level3: "Akar masalah: Sama kayak 4G, Power & TX dominan.",
+        handling: [
+            {step: "Cek BSC Alarm", desc: "LST ALMAF: cek alarm Power, LAPD, TRX. Prioritas critical."},
+            {step: "Cek Abis", desc: "DSP LAPDLNK: cek status Abis. Kalau Down, hubungi tim TX."},
+            {step: "Reset BTS", desc: "RST BTS: kalau hung. Kalau TRX fault, ganti TRX."}
+        ],
+        checklist: ["No Critical Alarm", "LAPD = Normal", "TRX Available 100%"]
+    },
+    "2G Voice Traffic / Erl": {
+        domain: "2G", gejala: "Trafik suara 2G turun drastis. Revenue voice drop.",
+        level1: ["TCH Congestion", "SDCCH Congestion", "User pindah ke 4G VoLTE"],
+        level2: ["Channel kurang", "Interference", "Perpindahan teknologi normal"],
+        level3: "Akar masalah: Cek dulu apakah natural migration ke 4G atau ada masalah.",
+        handling: [
+            {step: "Bandingin 4G", desc: "Kalau 4G VoLTE naik, 2G turun = normal migration. Fokus optim 4G."},
+            {step: "Cek Congestion", desc: "LST TCH: kalau blocking >2%, tambah TRX atau convert SDCCH ke TCH."},
+            {step: "Cek Interference", desc: "DSP ICMBAND: kalau Band 4/5 dominan, ganti ARFCN."}
+        ],
+        checklist: ["TCH Blocking <2%", "ICM Band 1-2 dominan", "4G VoLTE trend naik"]
+    },
+    "Session Setup Success Rate": {
+        domain: "Accessibility", gejala: "User susah akses data, loading muter terus. KPI SSSR <98%.",
+        level1: ["RRC Fail", "S1 Fail", "E-RAB Fail"],
+        level2: ["Congestion", "PRACH fail", "Core issue", "License"],
+        level3: "Akar masalah: Sama kayak CSSR. Cek fase mana yg fail.",
+        handling: [
+            {step: "Breakdown Fase", desc: "Cek RRC SR, S1 SR, E-RAB SR. Fokus yg paling jelek."},
+            {step: "Cek Congestion", desc: "RRC User, CPU, License. Sama kayak CSSR handling."},
+            {step: "Cek PRACH", desc: "Kalau RRC fail tinggi, tuning PRACH."}
+        ],
+        checklist: ["RRC SR >99%", "S1 SR >99%", "E-RAB SR >99%", "No Congestion"]
+    },
+    "Volte CSSR": {
+        domain: "Accessibility", gejala: "Telpon VoLTE gagal terus, 'call ended'. KPI VoLTE CSSR <98%.",
+        level1: ["IMS Register Fail", "QCI1 Setup Fail", "RRC Fail"],
+        level2: ["IMS issue", "Parameter QCI1", "Congestion"],
+        level3: "Akar masalah: 50% IMS, 30% radio, 20% parameter.",
+        handling: [
+            {step: "Cek IMS", desc: "VoLTE Registration SR harus >99%. Kalau jelek, eskalasi IMS."},
+            {step: "Cek QCI1", desc: "LST CELLQCIPARA: QCI1 harus ada & bener. LST CELLALGOSWITCH: VoLTE=ON."},
+            {step: "Cek RRC", desc: "Balik ke CSSR handling biasa."}
+        ],
+        checklist: ["IMS Reg SR >99%", "QCI1 Setup SR >99%", "VoLTE = ON"]
     },
     "Erab Drop": {
-        domain: "Retainability",
-        gejala: "Telpon/data sering putus tengah jalan. KPI Erab Drop Rate >1%. User komplain 'sinyal tiba-tiba hilang'",
-        level1: ["Drop Cause RNL dominan = masalah radio", "Drop Cause TNL dominan = masalah transmisi", "RLF counter tinggi"],
-        level2: ["Coverage hole - RSRP <-120 dBm", "Interference tinggi UL/DL", "Handover fail tinggi", "Transmisi unstable packet loss >0.1%"],
-        level3: "Akar masalah: Kalau RNL dominan = RF jelek. Kalau TNL dominan = TX jelek. 70% kasus karena RF.",
+        domain: "Retainability", gejala: "Telpon/data sering putus tengah jalan. KPI Erab Drop Rate >1%.",
+        level1: ["Drop Cause RNL dominan", "Drop Cause TNL dominan", "RLF tinggi"],
+        level2: ["Coverage hole", "Interference", "HO fail", "TX unstable"],
+        level3: "Akar masalah: Kalau RNL >70% = RF. Kalau TNL >30% = TX.",
         handling: [
-            {step: "Bedah Drop Cause", desc: "Di U2020, cek counter E-RAB Abnormal Release. Pisahin RNL vs TNL. Fokus yg persentasenya paling besar."},
-            {step: "Kalau RNL Dominan", desc: "Optim coverage & interference. Cek CQI, SINR, RSRP. Drive test area drop tinggi."},
-            {step: "Kalau TNL Dominan", desc: "Cek TWAMP & ping. Pastikan loss <0.01%. Koordinasi tim FO/MW."},
-            {step: "Optim Mobility", desc: "Reduce HO fail & too late HO. Cek HOSR juga."}
+            {step: "Bedah Drop Cause", desc: "Di U2020 LST ERABABNORMREL: pisahin RNL vs TNL."},
+            {step: "Kalau RNL Dominan", desc: "Optim RF: CQI, SINR, RSRP. Cek HOSR juga."},
+            {step: "Kalau TNL Dominan", desc: "Cek TWAMP. Loss harus <0.01%."},
+            {step: "Cek RLF", desc: "Kalau RLF tinggi, cek coverage hole & too late HO."}
         ],
-        checklist: ["Erab Drop <0.5%", "RLF Rate <1%", "HOSR >98%", "TX Loss <0.01%", "RSRP > -110 dBm"]
+        checklist: ["Erab Drop <0.5%", "RNL <70%", "TNL <30%", "HOSR >98%"]
     },
-    "Call Setup Success Rate / Volte CSSR": {
-        domain: "Accessibility",
-        gejala: "User susah nelpon, 'panggilan gagal' terus. KPI CSSR <98%. RRC Success jelek.",
-        level1: ["RRC Connection Setup Fail tinggi", "S1 Setup Fail tinggi", "E-RAB Setup Fail tinggi"],
-        level2: ["RRC Congestion - user kebanyakan", "PRACH Fail - parameter preamble issue", "MME/SGW overload", "License limit kepenuhan"],
-        level3: "Akar masalah: 50% karena congestion. 30% karena PRACH parameter. 20% core issue.",
+    "HOSR (Intra + Inter, LTE to LTE)": {
+        domain: "Mobility", gejala: "HP sering drop pas lagi jalan/mobil. Di KPI HOSR <95%.",
+        level1: ["HO Preparation Fail tinggi", "HO Execution Fail tinggi", "Missing Neighbor"],
+        level2: ["PCI Conflict", "X2 Link down", "Coverage hole", "ANR OFF"],
+        level3: "Akar masalah: Neighbor list + PCI conflict = 60% kasus.",
         handling: [
-            {step: "Cek Fase Gagal", desc: "Bedakan gagal di RRC, S1, atau E-RAB. Di U2020 ada breakdown-nya. Fokus fase yg fail paling tinggi."},
-            {step: "Cek Congestion", desc: "Cek RRC User vs License. Cek CPU BBU load. Kalau >90%, perlu expansion atau load balance."},
-            {step: "Optim PRACH", desc: "Tuning prachConfigIndex, rootSequenceIndex, zeroCorrelationZone. Biasanya kalau banyak RACH fail."},
-            {step: "Cek Core", desc: "Koordinasi tim Core. Cek MME paging success rate & SGW utilization."}
+            {step: "Audit Neighbor", desc: "ANR ON atau manual audit NCL. Pastiin 1st tier lengkap."},
+            {step: "Cek PCI Plan", desc: "Jarak reuse min 5km. Ganti PCI kalau conflict."},
+            {step: "Drive Test", desc: "Fokus border. RSRP <-115 dBm perlu optim."},
+            {step: "Cek X2 & T304", desc: "X2=Available, T304=200ms."}
         ],
-        checklist: ["CSSR >99%", "RRC Setup SR >99%", "No Congestion Alarm", "PRACH SR >98%", "CPU Load <70%"]
+        checklist: ["ANR = ON", "PCI Conflict = 0", "X2 = Available", "RSRP border > -110 dBm"]
+    },
+    "CQI": {
+        domain: "Quality", gejala: "Speed lemot padahal sinyal full. KPI CQI <7 dominan >40%.",
+        level1: ["SINR <5 dB", "RSRP bagus CQI jelek = interference", "Rank1 >80%"],
+        level2: ["Interference DL", "Overshooting", "External interference", "MIMO rusak"],
+        level3: "Akar masalah: 60% interference. CQI itu indikator SINR.",
+        handling: [
+            {step: "Plot CQI vs TA", desc: "Kalau jelek di TA jauh = overshooting. Downtilt 2-4 derajat."},
+            {step: "Cek Interference", desc: "Scan DL PRB. Kalau ada, cek PCI tetangga atau external."},
+            {step: "Cek MIMO", desc: "Rank2 harus >20%. Kalau 0%, cek HW RRU."},
+            {step: "Solusi Indoor", desc: "Propose smallcell kalau indoor dominan."}
+        ],
+        checklist: ["CQI>=7 >60%", "SINR >5 dB", "Rank2 >20%", "No External Interference"]
+    },
+    "QPSK Distribution": {
+        domain: "Quality", gejala: "Modulasi QPSK dominan >50%. Speed lemot. Ini efek dari CQI jelek.",
+        level1: ["CQI <7 dominan", "SINR <0 dB"],
+        level2: ["Sama kayak CQI jelek", "Interference tinggi"],
+        level3: "Akar masalah: SINR jelek. QPSK itu modulasi paling rendah, dipake kalau sinyal jelek banget.",
+        handling: [
+            {step: "Optim CQI", desc: "Kalau CQI naik, QPSK otomatis turun. Balik ke handling CQI."},
+            {step: "Target", desc: "QPSK <30%, 16QAM >40%, 64QAM >20%, 256QAM >10%. Ini ideal."}
+        ],
+        checklist: ["QPSK <30%", "SINR >5 dB", "CQI>=7 >60%"]
+    },
+    "Spectrum Efficiency": {
+        domain: "Quality", gejala: "KPI SE <2 bps/Hz. Artinya spektrum ga efisien, boros PRB.",
+        level1: ["CQI jelek", "Rank1 dominan", "PRB Util tinggi"],
+        level2: ["SINR jelek", "MIMO ga jalan", "Interference"],
+        level3: "Akar masalah: CQI + MIMO. Kalau 2 ini bagus, SE otomatis bagus.",
+        handling: [
+            {step: "Improve CQI", desc: "Optim RF biar SINR naik. CQI naik = modulasi naik = SE naik."},
+            {step: "Cek MIMO", desc: "Pastikan 2T2R/4T4R aktif. Rank2 harus >20%. TM3/TM4 ON."},
+            {step: "Reduce Interference", desc: "PCI optim, power optim."}
+        ],
+        checklist: ["CQI>=12 >30%", "Rank2 >20%", "256QAM >10%", "SE >3 bps/Hz"]
+    },
+    "Overall Packet Loss Rate": {
+        domain: "Quality", gejala: "Ping game tinggi, RTO. KPI Overall PLR >0.1%. User komplain lag.",
+        level1: ["TWAMP Loss >0.01%", "IPM Loss >0.01%"],
+        level2: ["Transmisi FO/MW error", "Congestion di router", "QoS salah"],
+        level3: "Akar masalah: 90% transmisi. 10% congestion.",
+        handling: [
+            {step: "Cek TWAMP", desc: "Loss <0.01%, Jitter <5ms, Latency <10ms. Kalau jelek, eskalasi TX."},
+            {step: "Cek Router", desc: "Koordinasi tim IP. Cek CPU & buffer router."},
+            {step: "Cek QoS", desc: "Pastikan DSCP marking bener. QCI1/5 dapat priority."}
+        ],
+        checklist: ["TWAMP Loss <0.01%", "Jitter <5ms", "Latency <10ms", "No Router Congestion"]
+    },
+        "Overall Latency": {
+        domain: "Quality", gejala: "Ping tinggi >50ms. KPI Latency >30ms. Gaming lag.",
+        level1: ["TWAMP Latency >20ms", "PRB Load >80%", "PGW delay tinggi"],
+        level2: ["Transmisi jauh/jelek", "Congestion", "Core issue", "Scheduling delay"],
+        level3: "Akar masalah: TX + congestion. Latency = TX delay + RAN delay + Core delay.",
+        handling: [
+            {step: "Breakdown Latency", desc: "TWAMP end-to-end. Pisahin TX vs RAN vs Core. Fokus yg paling tinggi."},
+            {step: "Cek TX", desc: "Kalau TX >10ms, optim jalur FO/MW. Ganti ke jalur lebih pendek kalau bisa."},
+            {step: "Cek PRB Load", desc: "Kalau >80%, expansion. Aktifkan Pre-scheduling buat UL biar delay kecil."},
+            {step: "Cek Core", desc: "PGW RTT harus <5ms. Kalau tinggi, eskalasi Core."}
+        ],
+        checklist: ["TWAMP <10ms", "PRB <70%", "PGW RTT <5ms", "Pre-scheduling = ON"]
+    },
+    "DL Cell Throughput": {
+        domain: "Traffic", gejala: "Throughput cell total kecil padahal spektrum lebar. Kapasitas ga maksimal, PRB boros.",
+        level1: ["CQI jelek", "Rank1 dominan >80%", "PRB Util rendah <40% tapi user banyak", "MIMO 1T1R"],
+        level2: ["SINR jelek", "MIMO ga jalan", "Scheduler issue", "User semua cell edge"],
+        level3: "Akar masalah: CQI + MIMO. Kalau CQI bagus + Rank2 tinggi, throughput otomatis naik.",
+        handling: [
+            {step: "Cek Spectrum Efficiency", desc: "Target SE >3 bps/Hz. Kalau <2, optim CQI & MIMO dulu."},
+            {step: "Cek MIMO", desc: "Pastikan 2T2R/4T4R aktif. LST CELLMIMOPARA. Rank2 harus >20%."},
+            {step: "Optim CQI", desc: "Balik ke handling CQI. SINR >10 dB biar 64QAM/256QAM kepake."},
+            {step: "Cek Scheduler", desc: "Pastikan PF scheduler, bukan RR. LST CELLDLSTRUESTRATEGY."}
+        ],
+        checklist: ["CQI>=12 >30%", "Rank2 >20%", "SE >3 bps/Hz", "MIMO 2T2R/4T4R = ON"]
+    },
+    "UL Cell Throughput": {
+        domain: "Traffic", gejala: "Throughput UL cell kecil. Upload user lemot massal. Live streaming putus.",
+        level1: ["PUSCH SINR <0 dB", "UL RSSI > -100 dBm", "UL PRB Util rendah", "TTI Bundling OFF"],
+        level2: ["Interference UL", "User cell edge semua", "Power control salah", "1T1R"],
+        level3: "Akar masalah: 80% interference UL + coverage. UL lebih sensitif dari DL.",
+        handling: [
+            {step: "Cek UL Interference", desc: "Wajib scan. Kalau RSSI idle > -105 dBm, ada interference. Cari PIM atau external."},
+            {step: "Aktifkan TTI Bundling", desc: "Wajib ON. Naikin coverage UL 3-5 dB."},
+            {step: "Optim Power Control", desc: "Tuning p0NominalPUSCH. Jangan terlalu tinggi biar ga interference ke tetangga."},
+            {step: "Cek MIMO UL", desc: "Kalau ada 4T4R, aktifkan UL 4-way receiver."}
+        ],
+        checklist: ["UL RSSI Idle < -105 dBm", "TTI Bundling = ON", "PUSCH SINR >0 dB", "UL 2Rx/4Rx = ON"]
+    },
+    "Rank2": {
+        domain: "Quality", gejala: "KPI Rank2 <20%. Artinya MIMO ga jalan, speed user ga maksimal. User komplain lemot.",
+        level1: ["SINR <10 dB", "Cross-polarization imbalance", "HW RRU 1T1R", "TM Mode salah"],
+        level2: ["Interference", "Feeder swap X/A", "RRU rusak 1 path", "TM2 bukan TM3/TM4"],
+        level3: "Akar masalah: SINR harus >10 dB + HW harus 2T2R. Kalau SINR jelek, HP ga mau Rank2.",
+        handling: [
+            {step: "Cek SINR", desc: "Rank2 butuh SINR >10 dB. Optim RF dulu sampe SINR bagus."},
+            {step: "Cek HW", desc: "LST RRU: pastikan 2T2R. DSP VSWR: pastikan 2 path OK. Kalau 1 path rusak, ganti RRU."},
+            {step: "Cek TM Mode", desc: "LST CELLMIMOPARA: TM Mode = TM3/TM4. Jangan TM2."},
+            {step: "Cek Feeder", desc: "Sweep VSWR & DTF. Pastikan X dan A balance. Kalau selisih >3 dB, ada masalah."}
+        ],
+        checklist: ["SINR >10 dB", "HW 2T2R OK", "TM3/TM4 = ON", "Feeder Balance <3 dB", "Rank2 >20%"]
+    },
+    "UL RSSI": {
+        domain: "Quality", gejala: "KPI UL RSSI > -100 dBm saat idle. Artinya ada noise/interference UL. UL throughput drop.",
+        level1: ["UL RSSI Idle > -105 dBm", "PUSCH SINR jelek", "Noise floor tinggi"],
+        level2: ["External interference - Jammer/Repeater", "PIM - Passive Intermodulation", "RRU fault", "Coupling dari tetangga"],
+        level3: "Akar masalah: 70% external interference atau PIM. Ini paling susah troubleshoot-nya.",
+        handling: [
+            {step: "Scan Spectrum", desc: "Pake spectrum analyzer di site. Cek 1800/2100 MHz. Kalau ada spike, lapor Balmon."},
+            {step: "PIM Test", desc: "Pake PIM tester. Kalau PIM > -120 dBc, kencengin connector, ganti jumper/kabel."},
+            {step: "Cek RRU", desc: "Ganti RRU kalau udah scan & PIM test OK tapi RSSI masih tinggi."},
+            {step: "Cek Guard Band", desc: "Kalau tetangga overshoot, minta downtilt. UL interference bisa dari DL tetangga."}
+        ],
+        checklist: ["UL RSSI Idle < -105 dBm", "PIM < -120 dBc", "No External Spike", "Guard Band OK"]
+    },
+    "Last TTI": {
+        domain: "Quality", gejala: "KPI Last TTI rendah. Artinya scheduling ga efisien, user ga dapat PRB di TTI terakhir.",
+        level1: ["DL/UL Scheduler Type salah", "User prioritas rendah", "Congestion"],
+        level2: ["Scheduler = RR bukan PF", "QoS salah", "Buffer kosong"],
+        level3: "Akar masalah: Parameter scheduler. Jarang kejadian, tapi kalau ada berarti salah setting.",
+        handling: [
+            {step: "Cek Scheduler", desc: "LST CELLDLSTRUESTRATEGY: harus PF = Proportional Fair. Jangan RR = Round Robin."},
+            {step: "Cek QoS", desc: "Pastikan QCI priority bener. QCI1 paling tinggi."},
+            {step: "Cek Buffer", desc: "Kalau buffer kosong terus, berarti memang ga ada data. Normal."}
+        ],
+        checklist: ["Scheduler = PF", "QCI Priority bener", "Buffer Status normal"]
+    },
+    "Call Setup Success Rate": {
+        domain: "Accessibility", gejala: "User ga bisa telpon/SMS. KPI CSSR <98%. RRC Success jelek.",
+        level1: ["RRC Connection Setup Fail", "RRC Congestion", "PRACH Fail"],
+        level2: ["User kebanyakan", "prachConfigIndex salah", "rootSequenceIndex conflict", "Core MME overload"],
+        level3: "Akar masalah: 50% congestion, 40% PRACH, 10% core.",
+        handling: [
+            {step: "Breakdown Fase", desc: "Cek counter RRC Setup Fail Cause. Fokus cause paling tinggi."},
+            {step: "Cek Congestion", desc: "RRC User vs License. CPU BBU. Kalau >90%, expansion."},
+            {step: "Optim PRACH", desc: "LST PRACH: tuning prachConfigIndex, rootSequenceIndex, zeroCorrelationZoneConfig. Jangan conflict sama tetangga."},
+            {step: "Cek MME", desc: "Koordinasi Core. Cek MME load & paging success."}
+        ],
+        checklist: ["RRC SR >99%", "No Congestion", "PRACH SR >98%", "MME Load <70%"]
+    },
+    "SDCCH Success rate": {
+        domain: "2G", gejala: "User 2G ga bisa SMS/telpon. KPI SDCCH SR <98%. Blocking tinggi.",
+        level1: ["SDCCH Congestion", "SDCCH Drop karena Interference", "LAPD Fail"],
+        level2: ["Channel SDCCH kurang", "ICM Band 4/5", "Abis error"],
+        level3: "Akar masalah: 60% congestion, 40% interference.",
+        handling: [
+            {step: "Cek Congestion", desc: "LST CHNRES: cek SDCCH/TCH ratio. Kalau TCH banyak idle, convert SDCCH ke TCH. Atau tambah TRX."},
+            {step: "Cek Interference", desc: "DSP ICMBAND: kalau Band 4/5 dominan, ganti ARFCN SDCCH."},
+            {step: "Cek LAPD", desc: "DSP LAPDLNK: pastikan Normal. Kalau fail, cek Abis."}
+        ],
+        checklist: ["SDCCH Blocking <2%", "ICM Band 1-2", "LAPD = Normal", "TCH Idle >20%"]
+    },
+    "Perceive Drop Rate": {
+        domain: "Retainability", gejala: "User komplain putus tapi di KPI Drop Rate normal. Ini drop yang dirasain user tapi ga ke-record.",
+        level1: ["Mute call tinggi", "One-way audio", "RTP timeout"],
+        level2: ["Packet loss burst", "Jitter >40ms", "Handover ping-pong", "UE issue"],
+        level3: "Akar masalah: Kualitas jelek tapi ga sampe RLF. User udah tutup telpon duluan.",
+        handling: [
+            {step: "Cek Mute Call", desc: "Di IMS/VoLTE KPI ada Mute Call Rate. Kalau >2%, cek packet loss & jitter."},
+            {step: "Cek Jitter", desc: "TWAMP jitter harus <20ms. Kalau burst, suara robot."},
+            {step: "Cek Ping-Pong HO", desc: "Kalau HO terlalu agresif, suara putus. Tuning timeToTrigger."},
+            {step: "Sample Trace", desc: "Ambil UE trace pas jam sibuk. Cek RTP flow."}
+        ],
+        checklist: ["Mute Call <1%", "Jitter <20ms", "Ping-Pong HO <5%", "Packet Loss <0.5%"]
     }
 };
 
 $(document).ready(function() {
-    // Populate KPI dropdown
     const kpiSelect = $('#kpiSelect');
     Object.keys(kpiData).forEach(kpi => {
         kpiSelect.append(new Option(kpi, kpi, false, false));
     });
 
-    // Init Select2 for multi select
     kpiSelect.select2({
-        placeholder: "Klik untuk pilih KPI...",
+        placeholder: "Klik untuk pilih KPI... bisa lebih dari 1",
         allowClear: true
     });
 
-    $('#domainFilter').select2({
-        minimumResultsForSearch: Infinity
-    });
+    $('#domainFilter').select2({ minimumResultsForSearch: Infinity });
 
-    // Event handler
     kpiSelect.on('change', renderSelectedKPIs);
     $('#domainFilter').on('change', filterKPIs);
 
@@ -241,7 +507,7 @@ $(document).ready(function() {
         container.empty();
 
         if (!selected || selected.length === 0) {
-            container.html(`<div class="empty-state"><h3>👆 Pilih KPI di dropdown atas</h3><p>Kamu bisa pilih beberapa KPI sekaligus buat dibandingin root cause & handling-nya</p></div>`);
+            container.html(`<div class="empty-state"><h3>👆 Pilih KPI di dropdown atas</h3><p>26 KPI dari list kamu udah masuk semua. Bisa pilih beberapa sekaligus buat analisa barengan</p></div>`);
             return;
         }
 
