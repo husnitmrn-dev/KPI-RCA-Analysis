@@ -3,385 +3,325 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KPI Troubleshooter - 4G/2G</title>
+    <title>KPI Doctor - 4G/2G Troubleshooter</title>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <style>
         :root {
-            --primary: #2563eb;
-            --danger: #dc2626;
-            --warning: #ea580c;
-            --success: #16a34a;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
+            --primary: #0ea5e9; --danger: #ef4444; --warning: #f59e0b; --success: #10b981;
+            --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #cbd5e1;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+       .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #0284c7 0%, var(--primary) 100%); color: white; padding: 32px; border-radius: 16px; margin-bottom: 24px; }
+        h1 { font-size: 30px; margin-bottom: 8px; }
+       .subtitle { opacity: 0.95; font-size: 16px; }
+       .controls { background: var(--card); padding: 20px; border-radius: 16px; margin-bottom: 24px; border: 1px solid var(--border); }
+       .control-group { margin-bottom: 16px; }
+       .control-group:last-child { margin-bottom: 0; }
+       .control-label { font-weight: 600; margin-bottom: 8px; display: block; font-size: 14px; color: var(--muted); }
+       .select2-container--default.select2-selection--multiple {
+            border: 2px solid var(--border); border-radius: 10px; padding: 6px; min-height: 48px;
         }
-        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        header {
-            background: linear-gradient(135deg, #1e40af 0%, var(--primary) 100%);
-            color: white;
-            padding: 30px 20px;
-            border-radius: 12px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+       .select2-container--default.select2-container--focus.select2-selection--multiple { border-color: var(--primary); }
+       .select2-container--default.select2-selection--single {
+            border: 2px solid var(--border); border-radius: 10px; height: 48px; padding: 10px;
         }
-        h1 { font-size: 28px; margin-bottom: 8px; }
-        .subtitle { opacity: 0.9; font-size: 15px; }
-        .controls {
-            display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+       .main-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+       .detail-area { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+       .kpi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid var(--border); }
+       .kpi-title { font-size: 22px; font-weight: 700; }
+       .kpi-tag { font-size: 12px; padding: 4px 10px; border-radius: 12px; background: #e0f2fe; color: #0369a1; font-weight: 600; }
+       .tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border); margin-bottom: 24px; }
+       .tab { padding: 12px 20px; cursor: pointer; border-radius: 8px 8px 0 0; font-weight: 500; color: var(--muted); border: 2px solid transparent; border-bottom: none; }
+       .tab.active { color: var(--primary); background: #f0f9ff; border-color: var(--border); }
+       .tab-content { display: none; }
+       .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);} }
+       .level-box { border-left: 4px solid; padding: 16px; margin-bottom: 16px; border-radius: 8px; }
+       .level-1 { border-color: var(--danger); background: #fef2f2; }
+       .level-2 { border-color: var(--warning); background: #fffbeb; }
+       .level-3 { border-color: var(--primary); background: #f0f9ff; }
+       .level-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+       .term { border-bottom: 2px dotted var(--primary); cursor: help; position: relative; font-weight: 600; color: #0369a1; }
+       .tooltip {
+            visibility: hidden; width: 280px; background: #1e293b; color: #fff; text-align: left;
+            border-radius: 8px; padding: 12px; position: absolute; z-index: 10; bottom: 125%; left: 50%;
+            margin-left: -140px; opacity: 0; transition: opacity 0.3s; font-size: 13px; font-weight: 400; line-height: 1.5;
         }
-        input, select {
-            padding: 12px 16px; border: 2px solid var(--border); border-radius: 8px;
-            font-size: 15px; flex: 1; min-width: 250px; background: var(--card);
+       .term:hover.tooltip { visibility: visible; opacity: 1; }
+       .step-card { background: var(--bg); padding: 16px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border); }
+       .step-num {
+            display: inline-flex; width: 28px; height: 28px; background: var(--primary); color: white;
+            border-radius: 50%; align-items: center; justify-content: center; font-weight: 700; margin-right: 10px; font-size: 14px;
         }
-        input:focus, select:focus {
-            outline: none; border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
-        }
-        .grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 20px; margin-bottom: 24px;
-        }
-        .kpi-card {
-            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-            padding: 20px; cursor: pointer; transition: all 0.2s;
-        }
-        .kpi-card:hover {
-            transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-            border-color: var(--primary);
-        }
-        .kpi-title { font-weight: 600; font-size: 18px; margin-bottom: 6px; }
-        .kpi-domain {
-            display: inline-block; padding: 4px 10px; border-radius: 20px;
-            font-size: 12px; font-weight: 500; background: #dbeafe; color: #1e40af;
-        }
-        .detail-panel {
-            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-            padding: 24px; display: none;
-        }
-        .detail-panel.active { display: block; animation: fadeIn 0.3s; }
-        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
-        .section { margin-bottom: 24px; }
-        .section h3 {
-            font-size: 18px; margin-bottom: 12px; padding-bottom: 8px;
-            border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 8px;
-        }
-        .badge { padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-        .badge-danger { background: #fee2e2; color: var(--danger); }
-        .badge-warning { background: #ffedd5; color: var(--warning); }
-        .badge-success { background: #dcfce7; color: var(--success); }
-        ul { padding-left: 20px; }
-        li { margin-bottom: 8px; }
-        .handling-step {
-            background: #f1f5f9; padding: 12px; border-left: 4px solid var(--primary);
-            border-radius: 6px; margin-bottom: 10px;
-        }
-        .handling-step strong { color: var(--primary); }
-        .no-result { text-align: center; padding: 40px; color: var(--muted); }
-        @media (max-width: 768px) {
-            .grid { grid-template-columns: 1fr; }
-            h1 { font-size: 22px; }
-        }
+       .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+       .check-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
+       .empty-state { text-align: center; padding: 60px; color: var(--muted); background: var(--card); border-radius: 16px; border: 1px solid var(--border); }
+       .btn-clear { background: var(--danger); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+       .btn-clear:hover { opacity: 0.9; }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>📊 KPI Troubleshooter 4G/2G</h1>
-            <p class="subtitle">Cek penyebab & handling untuk KPI yang degradasi</p>
+            <h1>🩺 KPI Doctor 4G/2G</h1>
+            <p class="subtitle">Pilih 1 atau banyak KPI sekaligus. Istilah teknis udah dijelasin, handling step-by-step.</p>
         </header>
 
         <div class="controls">
-            <input type="text" id="searchInput" placeholder="Cari KPI... misal: HOSR, Packet Loss, CQI">
-            <select id="domainFilter">
-                <option value="all">Semua Domain</option>
-                <option value="Availability">Availability</option>
-                <option value="Traffic">Traffic & Capacity</option>
-                <option value="Mobility">Mobility</option>
-                <option value="Quality">Quality & RF</option>
-                <option value="Accessibility">Accessibility</option>
-                <option value="Retainability">Retainability</option>
-            </select>
+            <div class="control-group">
+                <label class="control-label">1. Pilih KPI yang Degradasi - Bisa lebih dari 1</label>
+                <select id="kpiSelect" multiple="multiple" style="width: 100%"></select>
+            </div>
+            <div class="control-group">
+                <label class="control-label">2. Filter Kategori - Opsional</label>
+                <select id="domainFilter" style="width: 100%">
+                    <option value="all">Tampilkan Semua Kategori</option>
+                    <option value="Availability">1. Availability - Site Hidup/Mati</option>
+                    <option value="Accessibility">2. Accessibility - User Bisa Masuk</option>
+                    <option value="Retainability">3. Retainability - User Ga Drop</option>
+                    <option value="Mobility">4. Mobility - Handover Lancar</option>
+                    <option value="Quality">5. Quality - Kualitas RF & Speed</option>
+                    <option value="Traffic">6. Traffic - Beban & Kapasitas</option>
+                </select>
+            </div>
+            <button class="btn-clear" onclick="clearSelection()">Clear Semua Pilihan</button>
         </div>
 
-        <div class="grid" id="kpiGrid"></div>
-
-        <div class="detail-panel" id="detailPanel">
-            <h2 id="detailTitle"></h2>
-            <div class="section">
-                <h3>🔍 <span>Penyebab Umum</span> <span class="badge badge-danger">Root Cause</span></h3>
-                <ul id="causeList"></ul>
-            </div>
-            <div class="section">
-                <h3>🛠️ <span>Step Handling</span> <span class="badge badge-success">Action Plan</span></h3>
-                <div id="handlingList"></div>
-            </div>
-            <div class="section">
-                <h3>📋 <span>Checklist Field</span> <span class="badge badge-warning">Quick Check</span></h3>
-                <ul id="checklist"></ul>
+        <div class="main-grid" id="detailContainer">
+            <div class="empty-state">
+                <h3>👆 Pilih KPI di dropdown atas</h3>
+                <p>Kamu bisa pilih beberapa KPI sekaligus buat dibandingin root cause & handling-nya</p>
             </div>
         </div>
     </div>
 
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+const glossary = {
+    "RRC": "Radio Resource Control - Fase pertama HP mau connect ke BTS. Kalau gagal = user ga bisa masuk.",
+    "E-RAB": "E-UTRAN Radio Access Bearer - Jalur data dari HP ke Core. Drop = telepon/data putus tengah jalan.",
+    "HOSR": "Handover Success Rate - % keberhasilan HP pindah BTS. Jelek = HP sering putus pas jalan.",
+    "CQI": "Channel Quality Indicator - Nilai 0-15 dari HP ke BTS. Makin tinggi makin bagus. CQI <7 = sinyal jelek.",
+    "SINR": "Signal to Interference + Noise Ratio - Rasio sinyal vs gangguan. Di atas 10 dB = bagus.",
+    "RSRP": "Reference Signal Received Power - Kekuatan sinyal 4G. Di atas -100 dBm = bagus, di bawah -110 dBm = jelek.",
+    "PRB": "Physical Resource Block - Kapasitas BTS. Utilization >80% = BTS udah penuh.",
+    "TWAMP": "Two-Way Active Measurement Protocol - Tool cek kualitas transmisi. Packet loss harus <0.01%",
+    "TTI Bundling": "Fitur buat naikin coverage uplink di cell edge. HP kirim data berulang biar BTS denger.",
+    "PCI": "Physical Cell Identity - KTP-nya BTS. Kalau sama dengan tetangga = interference.",
+    "ANR": "Automatic Neighbor Relation - Fitur BTS otomatis cari tetangga. Kalau mati = HO sering gagal.",
+    "VoLTE": "Voice over LTE - Telpon via 4G. Kalau jelek = suara putus-putus, delay.",
+    "CSSR": "Call Setup Success Rate - % keberhasilan panggilan nyambung. Di bawah 98% = jelek."
+};
+
 const kpiData = {
-    "Cell Availability": {
-        domain: "Availability",
-        cause: [
-            "Power outage / PLN mati",
-            "Transmission down - FO cut, MW link degradasi",
-            "Hardware alarm: RRU, BBU, rectifier fault",
-            "Site locked / admin down",
-            "License expired"
-        ],
-        handling: [
-            "<strong>1. Cek Alarm:</strong> Buka U2020/ENM, cek critical alarm power, TX, HW",
-            "<strong>2. Koordinasi TX:</strong> Hubungi tim FO/MW untuk cek status link & BER",
-            "<strong>3. Cek Power:</strong> Pastikan PLN & genset/battery. Cek rectifier alarm",
-            "<strong>4. Remote Unlock:</strong> Jika admin down, coba unlock via OSS",
-            "<strong>5. Eskalasi Field:</strong> Dispatch tim jika HW fault atau PLN >4 jam"
-        ],
-        checklist: ["Cek alarm history 24 jam", "Cek TX performance", "Cek rectifier battery voltage", "Cek cell admin state"]
-    },
-    "DL + UL Payload (GByte)": {
-        domain: "Traffic",
-        cause: [
-            "Low traffic area - memang sepi user",
-            "User pindah ke neighbor cell karena overshooting",
-            "Cell bar / service degradation",
-            "Issue pada core PGW/SGW"
-        ],
-        handling: [
-            "<strong>1. Analisa Trend:</strong> Bandingkan dengan minggu lalu & neighbor cell",
-            "<strong>2. Cek RRC User:</strong> Jika user banyak tapi payload kecil, cek throttling/QoS",
-            "<strong>3. Cek Coverage:</strong> Drive test untuk cek overshooting/overlap",
-            "<strong>4. Cek Core:</strong> Koordinasi Core team cek PGW throughput"
-        ],
-        checklist: ["Trend 7 hari", "RRC User vs Payload", "Neighbor cell payload", "PGW utilization"]
-    },
-    "VoLTE Traffic": {
-        domain: "Traffic",
-        cause: [
-            "IMS issue / P-CSCF down",
-            "UE tidak VoLTE capable",
-            "VoLTE feature disabled",
-            "SRVCC fail tinggi, user fallback ke 2G/3G"
-        ],
-        handling: [
-            "<strong>1. Cek IMS:</strong> Pastikan P-CSCF & TAS status OK",
-            "<strong>2. Cek License:</strong> VoLTE license active di eNodeB",
-            "<strong>3. Cek UE Cap:</strong> Ambil sample trace, cek % VoLTE capable UE",
-            "<strong>4. Optim SRVCC:</strong> Jika SRVCC fail tinggi, optim 2G neighbor"
-        ],
-        checklist: ["IMS KPI", "VoLTE CSSR", "SRVCC SR", "UE capability ratio"]
-    },
-    "RRC User": {
-        domain: "Traffic",
-        cause: [
-            "Cell overshooting - ambil user dari jauh",
-            "Parameter idle mode tidak optimal",
-            "Event/crowd di area tersebut",
-            "Congestion di neighbor cell"
-        ],
-        handling: [
-            "<strong>1. Cek Congestion:</strong> Jika RRC >90% license, perlu expansion",
-            "<strong>2. Audit Parameter:</strong> Cek qRxLevMin, cellReselectionPriority",
-            "<strong>3. Optim Coverage:</strong> Downtilt/RET jika overshooting",
-            "<strong>4. Load Balance:</strong> Aktifkan MLB dengan neighbor"
-        ],
-        checklist: ["RRC User vs License", "TA distribution", "Neighbor RRC User", "CPU load BBU"]
-    },
-    "VoLTE DL/UL packet loss Ratio": {
+    "VoLTE DL/UL Packet Loss Ratio": {
         domain: "Quality",
-        cause: [
-            "High interference UL - PUSCH SINR jelek",
-            "DL interference dari neighbor",
-            "Transmission packet loss >0.01%",
-            "High user di cell edge dengan CQI rendah"
-        ],
+        gejala: "User komplain suara putus-putus, robot, atau delay pas telponan VoLTE. Di KPI, nilai Packet Loss >1%",
+        level1: ["Packet Loss tinggi di sisi TWAMP >0.05%", "UL RSRP jelek dari drive test, <-110 dBm", "CQI dominan <7 sebanyak >30%"],
+        level2: ["Interference Uplink tinggi karena ada external interference atau PIM", "Transmisi FO/MW ada packet loss - BER tinggi", "User mayoritas di cell edge tapi TTI Bundling belum aktif", "Coverage overshooting - sinyal numpuk dari site jauh"],
+        level3: "Akar masalah 70% dari kasus ini: Kualitas transmisi jelek ATAU interference uplink. Sisanya parameter RF belum optimal.",
         handling: [
-            "<strong>1. Cek TX Quality:</strong> Ping test & TWAMP, target loss <0.01%",
-            "<strong>2. Cek Interference:</strong> Analisa UL RSSI & PRB interference per cell",
-            "<strong>3. Optim RF:</strong> Cek CQI & DL SINR. Downtilt jika overshooting",
-            "<strong>4. Aktifkan TTI Bundling:</strong> Untuk improve UL cell edge",
-            "<strong>5. Cek Jitter:</strong> Pastikan delay & jitter <20ms di TX"
+            {step: "Cek Transmisi Dulu", desc: "Ping & TWAMP ke eNB. Target: Latency <10ms, Loss <0.01%, Jitter <5ms. Kalau jelek, eskalasi tim FO/MW. Ini paling cepat solve 50% kasus."},
+            {step: "Cek Interference UL", desc: "Buka Cell PRB Interference di U2020. Kalau RSSI > -100 dBm di PRB idle, berarti ada interference. Minta tim RF scan pake spectrum analyzer."},
+            {step: "Audit Parameter VoLTE", desc: "Pastikan TTI Bundling=ON, RoHC=ON. Untuk cell edge, aktifkan UL CoMP kalau ada."},
+            {step: "Optim RF", desc: "Kalau CQI jelek, turunin tilt 2 derajat atau kecilin power 1 dB biar ga overshoot. Cek PCI conflict juga."}
         ],
-        checklist: ["TWAMP result", "UL RSSI > -100dBm", "CQI <7 distribution", "Packet delay budget"]
+        checklist: ["TWAMP Loss <0.01%", "UL RSSI Idle < -105 dBm", "CQI>=7 harus >70%", "TTI Bundling = ON", "Jitter <20ms"]
     },
     "HOSR (Intra + Inter, LTE to LTE)": {
         domain: "Mobility",
-        cause: [
-            "Missing neighbor / NCL tidak lengkap",
-            "PCI conflict/ confusion",
-            "Coverage hole di border",
-            "T304 timer terlalu pendek",
-            "X2 link issue antar eNB"
-        ],
+        gejala: "HP sering drop pas lagi jalan/mobil. Di KPI HOSR <95%. User komplain data putus pas pindah area.",
+        level1: ["HO Preparation Fail tinggi - artinya BTS gagal nego sama tetangga", "HO Execution Fail tinggi - artinya udah nego tapi HP gagal pindah", "Banyak 'Missing Neighbor' di log CHR"],
+        level2: ["PCI Conflict - ID BTS sama dengan tetangga, HP bingung", "X2 Link down - jalur komunikasi antar BTS putus", "Coverage hole di perbatasan cell - RSRP drop <-120 dBm", "ANR tidak jalan, jadi neighbor list ga update"],
+        level3: "Akar masalah paling umum: Neighbor list ga lengkap + PCI conflict. Ini 60% penyebab HOSR jelek.",
         handling: [
-            "<strong>1. ANR Audit:</strong> Jalankan ANR atau manual audit NCL",
-            "<strong>2. PCI Plan:</strong> Cek PCI conflict dengan tool, optim ulang",
-            "<strong>3. Drive Test:</strong> Cek area HO fail, optim RF atau tambah neighbor",
-            "<strong>4. Cek X2:</strong> Pastikan X2 link OK, cek SCTP alarm",
-            "<strong>5. Tuning Parameter:</strong> Adjust a3Offset, timeToTrigger, T304"
+            {step: "Audit Neighbor", desc: "Jalankan ANR manual atau cek NCL. Pastiin semua tetangga 1st tier udah masuk. Cek juga HO ke 3G/2G."},
+            {step: "Cek PCI Plan", desc: "Pake tool PCI Planner. Jarak PCI reuse minimal 5 km. Kalau conflict, ganti PCI saat jam sepi trafik."},
+            {step: "Drive Test Perbatasan", desc: "Fokus di area HO fail tinggi. Kalau RSRP <-115 dBm, perlu tambah neighbor atau optim tilt."},
+            {step: "Cek X2 & T304", desc: "Pastikan status X2=Available di WebLMT. Timer T304 jangan terlalu pendek, set 200ms."}
         ],
-        checklist: ["HO fail reason", "Missing neighbor count", "PCI reuse distance", "X2 state"]
+        checklist: ["ANR Status = ON", "PCI Conflict = 0", "X2 State = Available", "Missing Neighbor <5", "RSRP border > -110 dBm"]
+    },
+    "Cell Availability": {
+        domain: "Availability",
+        gejala: "Site down total di OSS. KPI Availability <99%. User komplain ga ada sinyal sama sekali.",
+        level1: ["Alarm Critical: Power Fail, Transmission Fail, HW Fault", "Cell Admin State = Locked", "VSWR Alarm >1.5"],
+        level2: ["PLN mati & battery backup habis >4 jam", "FO cut atau MW degradasi karena hujan", "RRU/BBU rusak, Rectifier fail", "License expired"],
+        level3: "Akar masalah 80%: Power & Transmisi. Kalau 2 ini OK, baru cek Hardware BTS.",
+        handling: [
+            {step: "Cek Listrik", desc: "Hubungi tim power. Cek Genset jalan? Battery voltage >48V? Kalau PLN mati >6 jam perlu isi BBM."},
+            {step: "Cek Transmisi", desc: "Ping ke IP eNB. Kalau RTO, hubungi tim FO. Cek BER MW, harus <10^-6."},
+            {step: "Remote Check", desc: "Coba reset BBU via U2020. Cek unlock cell kalau status locked."},
+            {step: "Dispatch Tim", desc: "Kalau HW alarm RRU/RET, kirim tim ke site. Bawa spare part sesuai alarm."}
+        ],
+        checklist: ["PLN Status", "Battery >47V", "TX Ping OK", "No Critical Alarm", "Cell Unlocked"]
     },
     "CQI": {
         domain: "Quality",
-        cause: [
-            "Bad RF - RSRP/RSRQ rendah",
-            "High interference DL",
-            "User mayoritas di indoor/deep indoor",
-            "Overshooting dari neighbor"
-        ],
+        gejala: "Speed internet user lemot padahal sinyal 4G full bar. Di KPI, CQI <7 dominan >40%.",
+        level1: ["SINR rata-rata <5 dB", "RSRP bagus tapi CQI jelek = ada interference", "Rank1 dominan >80%"],
+        level2: ["Interference Downlink dari BTS tetangga karena overshooting", "External interference - ada repeater ilegal/Jammer", "User mayoritas indoor, tembus gedung jelek", "MIMO 2x2 rusak, cuma jalan 1T1R"],
+        level3: "Akar masalah: 60% karena interference. CQI itu efek, penyebabnya SINR jelek.",
         handling: [
-            "<strong>1. Plot CQI Distribution:</strong> Target CQI >=7 harus >80%",
-            "<strong>2. RF Optim:</strong> Downtilt, azimuth change, power tuning",
-            "<strong>3. Cek Interference:</strong> Identifikasi external interference 1800/2100",
-            "<strong>4. Tambah Smallcell:</strong> Jika indoor dominan"
+            {step: "Plot CQI vs TA", desc: "Kalau CQI jelek di TA jauh, berarti overshooting. Turunin electrical tilt 2-4 derajat."},
+            {step: "Cek Interference", desc: "Scan DL interference di PRB. Kalau ada, cek PCI & power tetangga. Bisa juga external, perlu sweep area."},
+            {step: "Cek HW MIMO", desc: "Pastikan status 2T2R OK di WebLMT. Kalau Rank2=0%, cek kabel feeder & RRU."},
+            {step: "Solusi Indoor", desc: "Kalau user indoor dominan, propose smallcell/IBS. Sementara optim power +3dB."}
         ],
-        checklist: ["CQI <7 ratio", "RSRP < -110dBm ratio", "Overlap level", "DL PRB interference"]
-    },
-    "Spectrum Efficiency": {
-        domain: "Quality",
-        cause: [
-            "CQI rendah - dominan QPSK",
-            "Rank1 dominan - MIMO tidak optimal",
-            "High PRB utilization",
-            "Interference"
-        ],
-        handling: [
-            "<strong>1. Improve CQI:</strong> Optim RF untuk naikkan SINR",
-            "<strong>2. Cek MIMO:</strong> Pastikan 2T2R/4T4R aktif, cek Rank2 ratio",
-            "<strong>3. Cek TM Mode:</strong> Gunakan TM3/TM4 untuk spatial multiplexing",
-            "<strong>4. Reduce Interference:</strong> PCI & power optim"
-        ],
-        checklist: ["CQI distribution", "Rank2 %", "MIMO mode", "QPSK/16QAM/64QAM ratio"]
-    },
-    "Overall Latency": {
-        domain: "Quality",
-        cause: [
-            "Transmission latency tinggi",
-            "High PRB load >80%",
-            "Core PGW/SGW delay",
-            "Scheduling delay karena user banyak"
-        ],
-        handling: [
-            "<strong>1. Cek TX Latency:</strong> TWAMP end-to-end <10ms",
-            "<strong>2. Cek PRB Load:</strong> Jika >80% perlu expansion",
-            "<strong>3. Aktifkan Pre-scheduling:</strong> Untuk reduce UL latency",
-            "<strong>4. Koordinasi Core:</strong> Cek PGW processing delay"
-        ],
-        checklist: ["TWAMP latency", "PRB utilization", "Avg user per TTI", "PGW RTT"]
+        checklist: ["CQI>=7 harus >60%", "SINR >5 dB", "Rank2 >20%", "Overlap <20%", "No External Interference"]
     },
     "Erab Drop": {
         domain: "Retainability",
-        cause: [
-            "Bad RF - RLF",
-            "Handover fail",
-            "Transmission unstable",
-            "UE issue"
-        ],
+        gejala: "Telpon/data sering putus tengah jalan. KPI Erab Drop Rate >1%. User komplain 'sinyal tiba-tiba hilang'",
+        level1: ["Drop Cause RNL dominan = masalah radio", "Drop Cause TNL dominan = masalah transmisi", "RLF counter tinggi"],
+        level2: ["Coverage hole - RSRP <-120 dBm", "Interference tinggi UL/DL", "Handover fail tinggi", "Transmisi unstable packet loss >0.1%"],
+        level3: "Akar masalah: Kalau RNL dominan = RF jelek. Kalau TNL dominan = TX jelek. 70% kasus karena RF.",
         handling: [
-            "<strong>1. Analisa Drop Reason:</strong> Bedakan RNL vs TNL di counter",
-            "<strong>2. Cek RF:</strong> Jika RNL dominan, optim coverage & interference",
-            "<strong>3. Cek TX:</strong> Jika TNL dominan, cek packet loss & jitter",
-            "<strong>4. Optim Mobility:</strong> Reduce HO fail & too late HO"
+            {step: "Bedah Drop Cause", desc: "Di U2020, cek counter E-RAB Abnormal Release. Pisahin RNL vs TNL. Fokus yg persentasenya paling besar."},
+            {step: "Kalau RNL Dominan", desc: "Optim coverage & interference. Cek CQI, SINR, RSRP. Drive test area drop tinggi."},
+            {step: "Kalau TNL Dominan", desc: "Cek TWAMP & ping. Pastikan loss <0.01%. Koordinasi tim FO/MW."},
+            {step: "Optim Mobility", desc: "Reduce HO fail & too late HO. Cek HOSR juga."}
         ],
-        checklist: ["Erab drop cause", "RLF counter", "HO fail rate", "TX stability"]
+        checklist: ["Erab Drop <0.5%", "RLF Rate <1%", "HOSR >98%", "TX Loss <0.01%", "RSRP > -110 dBm"]
     },
     "Call Setup Success Rate / Volte CSSR": {
         domain: "Accessibility",
-        cause: [
-            "RRC congestion",
-            "PRACH fail - parameter issue",
-            "Core MME/SGW overload",
-            "License limit"
-        ],
+        gejala: "User susah nelpon, 'panggilan gagal' terus. KPI CSSR <98%. RRC Success jelek.",
+        level1: ["RRC Connection Setup Fail tinggi", "S1 Setup Fail tinggi", "E-RAB Setup Fail tinggi"],
+        level2: ["RRC Congestion - user kebanyakan", "PRACH Fail - parameter preamble issue", "MME/SGW overload", "License limit kepenuhan"],
+        level3: "Akar masalah: 50% karena congestion. 30% karena PRACH parameter. 20% core issue.",
         handling: [
-            "<strong>1. Cek Failure Phase:</strong> RRC, S1, atau E-RAB phase",
-            "<strong>2. Cek Congestion:</strong> RRC user, CPU load, license",
-            "<strong>3. PRACH Optim:</strong> Tuning prachConfigIndex, rootSequence",
-            "<strong>4. Cek Core:</strong> MME paging success rate"
+            {step: "Cek Fase Gagal", desc: "Bedakan gagal di RRC, S1, atau E-RAB. Di U2020 ada breakdown-nya. Fokus fase yg fail paling tinggi."},
+            {step: "Cek Congestion", desc: "Cek RRC User vs License. Cek CPU BBU load. Kalau >90%, perlu expansion atau load balance."},
+            {step: "Optim PRACH", desc: "Tuning prachConfigIndex, rootSequenceIndex, zeroCorrelationZone. Biasanya kalau banyak RACH fail."},
+            {step: "Cek Core", desc: "Koordinasi tim Core. Cek MME paging success rate & SGW utilization."}
         ],
-        checklist: ["CSSR breakdown", "RRC reject cause", "PRACH success", "MME status"]
-    },
-    "2G Availability Rate": {
-        domain: "Availability",
-        cause: ["Power, TX, HW fault BTS", "Abis link down", "TRX fault"],
-        handling: [
-            "<strong>1. Cek BSC Alarm:</strong> Power, LAPD, TRX",
-            "<strong>2. Cek Abis:</strong> E1/TX quality",
-            "<strong>3. Reset Site:</strong> Jika hung, remote reset dulu"
-        ],
-        checklist: ["BTS alarm", "LAPD state", "TRX availability"]
-    },
-    "SDCCH Success rate": {
-        domain: "Accessibility",
-        cause: ["SDCCH congestion", "Interference UL", "HW TRX fault"],
-        handling: [
-            "<strong>1. Cek SDCCH Congestion:</strong> Tambah SDCCH channel jika TCH low",
-            "<strong>2. Cek Interference:</strong> ICM band, ganti ARFCN jika perlu",
-            "<strong>3. TRX Test:</strong> Cek TRX quality"
-        ],
-        checklist: ["SDCCH blocking", "ICM band", "TCH idle"]
+        checklist: ["CSSR >99%", "RRC Setup SR >99%", "No Congestion Alarm", "PRACH SR >98%", "CPU Load <70%"]
     }
 };
 
-const grid = document.getElementById('kpiGrid');
-const searchInput = document.getElementById('searchInput');
-const domainFilter = document.getElementById('domainFilter');
-const detailPanel = document.getElementById('detailPanel');
-
-function renderCards() {
-    const search = searchInput.value.toLowerCase();
-    const domain = domainFilter.value;
-    grid.innerHTML = '';
-    
-    const filtered = Object.entries(kpiData).filter(([name, data]) => {
-        const matchSearch = name.toLowerCase().includes(search);
-        const matchDomain = domain === 'all' || data.domain === domain;
-        return matchSearch && matchDomain;
+$(document).ready(function() {
+    // Populate KPI dropdown
+    const kpiSelect = $('#kpiSelect');
+    Object.keys(kpiData).forEach(kpi => {
+        kpiSelect.append(new Option(kpi, kpi, false, false));
     });
 
-    if(filtered.length === 0) {
-        grid.innerHTML = '<div class="no-result">KPI tidak ditemukan. Coba kata kunci lain.</div>';
-        return;
+    // Init Select2 for multi select
+    kpiSelect.select2({
+        placeholder: "Klik untuk pilih KPI...",
+        allowClear: true
+    });
+
+    $('#domainFilter').select2({
+        minimumResultsForSearch: Infinity
+    });
+
+    // Event handler
+    kpiSelect.on('change', renderSelectedKPIs);
+    $('#domainFilter').on('change', filterKPIs);
+
+    function filterKPIs() {
+        const domain = $('#domainFilter').val();
+        kpiSelect.empty();
+        Object.entries(kpiData).forEach(([kpi, data]) => {
+            if (domain === 'all' || data.domain === domain) {
+                kpiSelect.append(new Option(kpi, kpi, false, false));
+            }
+        });
+        kpiSelect.trigger('change');
     }
 
-    filtered.forEach(([name, data]) => {
-        const card = document.createElement('div');
-        card.className = 'kpi-card';
-        card.innerHTML = `
-            <div class="kpi-title">${name}</div>
-            <span class="kpi-domain">${data.domain}</span>
-        `;
-        card.onclick = () => showDetail(name, data);
-        grid.appendChild(card);
-    });
-}
+    function renderSelectedKPIs() {
+        const selected = kpiSelect.val();
+        const container = $('#detailContainer');
+        container.empty();
 
-function showDetail(name, data) {
-    document.getElementById('detailTitle').textContent = name;
-    
-    document.getElementById('causeList').innerHTML = data.cause.map(c => `<li>${c}</li>`).join('');
-    document.getElementById('handlingList').innerHTML = data.handling.map(h => `<div class="handling-step">${h}</div>`).join('');
-    document.getElementById('checklist').innerHTML = data.checklist.map(c => `<li>${c}</li>`).join('');
-    
-    detailPanel.classList.add('active');
-    detailPanel.scrollIntoView({ behavior: 'smooth' });
-}
+        if (!selected || selected.length === 0) {
+            container.html(`<div class="empty-state"><h3>👆 Pilih KPI di dropdown atas</h3><p>Kamu bisa pilih beberapa KPI sekaligus buat dibandingin root cause & handling-nya</p></div>`);
+            return;
+        }
 
-searchInput.oninput = renderCards;
-domainFilter.onchange = renderCards;
-renderCards();
+        selected.forEach((kpiName, index) => {
+            const data = kpiData[kpiName];
+            const detailHtml = `
+                <div class="detail-area">
+                    <div class="kpi-header">
+                        <div class="kpi-title">${index + 1}. ${kpiName}</div>
+                        <span class="kpi-tag">${data.domain}</span>
+                    </div>
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab(this, 'rootcause-${index}')">🔍 Analisa Akar Masalah</div>
+                        <div class="tab" onclick="switchTab(this, 'handling-${index}')">🛠️ Step Handling</div>
+                        <div class="tab" onclick="switchTab(this, 'checklist-${index}')">✅ Checklist Lulus</div>
+                    </div>
+
+                    <div id="rootcause-${index}" class="tab-content active">
+                        <div class="level-box level-1">
+                            <div class="level-title">Level 1: Gejala yang Keliatan di KPI</div>
+                            <p>${data.gejala}</p>
+                        </div>
+                        <div class="level-box level-2">
+                            <div class="level-title">Level 2: Penyebab Teknis - Dari Hasil Drive Test/Log</div>
+                            <ul>${data.level1.map(i => `<li>${addGlossary(i)}</li>`).join('')}</ul>
+                        </div>
+                        <div class="level-box level-3">
+                            <div class="level-title">Level 3: Akar Masalah - Yang Bikin Level 2 Terjadi</div>
+                            <ul>${data.level2.map(i => `<li>${addGlossary(i)}</li>`).join('')}</ul>
+                            <p style="margin-top:12px; font-weight:600;">💡 Kesimpulan: ${addGlossary(data.level3)}</p>
+                        </div>
+                    </div>
+
+                    <div id="handling-${index}" class="tab-content">
+                        ${data.handling.map(h => `
+                            <div class="step-card">
+                                <div style="display:flex; align-items:start;">
+                                    <span class="step-num">${h.step.charAt(0)}</span>
+                                    <div>
+                                        <strong>${h.step}</strong>
+                                        <p style="margin-top:6px; color:var(--muted);">${addGlossary(h.desc)}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div id="checklist-${index}" class="tab-content">
+                        <p style="margin-bottom:16px; color:var(--muted);">Kalau semua ini udah centang hijau, berarti KPI harusnya udah balik normal:</p>
+                        <div class="check-grid">
+                            ${data.checklist.map(c => `<div class="check-item"><input type="checkbox"> <span>${addGlossary(c)}</span></div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.append(detailHtml);
+        });
+    }
+
+    function addGlossary(text) {
+        let result = text;
+        Object.entries(glossary).forEach(([key, val]) => {
+            const regex = new RegExp(`\\b${key}\\b`, 'g');
+            result = result.replace(regex, `<span class="term">${key}<span class="tooltip">${val}</span></span>`);
+        });
+        return result;
+    }
+
+    window.switchTab = function(el, tabId) {
+        const parent = $(el).closest('.detail-area');
+        parent.find('.tab').removeClass('active');
+        parent.find('.tab-content').removeClass('active');
+        $(el).addClass('active');
+        $('#' + tabId).addClass('active');
+    }
+
+    window.clearSelection = function() {
+        kpiSelect.val(null).trigger('change');
+    }
+});
 </script>
 </body>
 </html>
