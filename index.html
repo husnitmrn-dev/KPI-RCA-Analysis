@@ -54,8 +54,8 @@
 <body>
     <div class="container">
         <header>
-            <h1>🩺 KPI Doctor 4G/2G</h1>
-            <p class="subtitle">26 KPI Lengkap: Pilih multi KPI, analisa akar masalah + step handling. Istilah udah dijelasin.</p>
+            <h1>🩺 KPI 4G/2G Doctor For Good Performance</h1>
+            <p class="subtitle">26 KPI Lengkap Plus Istilah : Pilih multi KPI, analisa akar masalah + step handling + Checklist.</p>
         </header>
 
         <div class="controls">
@@ -82,7 +82,7 @@
         <div class="main-grid" id="detailContainer">
             <div class="empty-state">
                 <h3>👆 Pilih KPI di dropdown atas</h3>
-                <p>26 KPI dari list kamu udah masuk semua. Bisa pilih beberapa sekaligus buat analisa barengan</p>
+                <p>26 KPI dari list Bisa dipilih beberapa sekaligus buat analisa</p>
             </div>
         </div>
     </div>
@@ -285,16 +285,18 @@ const kpiData = {
     },
     "Erab Drop": {
         domain: "Retainability", gejala: "Telpon/data sering putus tengah jalan. KPI Erab Drop Rate >1%.",
-        level1: ["Drop Cause RNL dominan", "Drop Cause TNL dominan", "RLF tinggi"],
-        level2: ["Coverage hole", "Interference", "HO fail", "TX unstable"],
+        level1: ["Drop Cause RNL dominan", "Drop Cause TNL dominan", "RLF tinggi","Di Huawei: <span class='term'>L.E-RAB.AbnormRel.TNL<span class='tooltip'>Counter Huawei: E-RAB abnormal release karena Transport Network. Ini penyebab drop paling sering di sisi TX.</span></span> > 0"],
+        level2: ["Coverage hole", "Interference", "HO fail", "TX unstable","Huawei TNL Breakdown: <br>• <span class='term'>L.E-RAB.AbnormRel.TNL.Load<span class='tooltip'>Drop karena Congestion/Overload: CPU BBU 100%, Transport BW penuh, License habis, PRB 100%. Analogi: Tol macet, mobil dipaksa keluar.</span></span> = 0 berarti bukan overload <br>• <span class='term'>L.E-RAB.AbnormRel.TNL.PreEmp<span class='tooltip'>Drop karena Pre-emption/Rebutan: User biasa ditendang biar VoLTE/Emergency dapet resource. Analogi: Ambulans lewat, mobil biasa minggir.</span></span> = 0 berarti bukan rebutan <br>• <span class='term'>TNL Others<span class='tooltip'>Kalau Total TNL > 0 tapi Load & PreEmp = 0, berarti Others: SCTP Link Down, Cell Restart, Clock/GPS Issue, Transmission Flapping.</span></span> = penyebab kalau Total TNL > 0"],
         level3: "Akar masalah: Kalau RNL >70% = RF. Kalau TNL >30% = TX.",
         handling: [
+            {step: "Khusus Huawei - Cek TNL Detail", desc: "1. Cek L.E-RAB.AbnormRel.TNL.Load: Kalau >0 = Congestion. Cek CPU BBU, Transport BW, License, PRB. <br>2. Cek L.E-RAB.AbnormRel.TNL.PreEmp: Kalau >0 = Pre-emption. Cek VoLTE user tinggi atau ada Emergency call. <br>3. Kalau Total TNL >0 tapi Load & PreEmp = 0: Berarti 'Others'. Cek alarm history di U2020: SCTP_LINK_FAULT, PATH_FAULT, ETH_LOS, CELL_RESTART di jam yang sama dengan drop."},
+            {step: "Contoh Kasus Cilebut", desc: "18 Mei 2026, AbnormRel.TNL = 16 tapi Load & PreEmp = 0. Artinya 16 user ke-drop karena TNL Others. Kemungkinan transport site sempet gangguan. Cek alarm SCTP/ETH_LOS di jam itu."},  
             {step: "Bedah Drop Cause", desc: "Di U2020 LST ERABABNORMREL: pisahin RNL vs TNL."},
             {step: "Kalau RNL Dominan", desc: "Optim RF: CQI, SINR, RSRP. Cek HOSR juga."},
             {step: "Kalau TNL Dominan", desc: "Cek TWAMP. Loss harus <0.01%."},
             {step: "Cek RLF", desc: "Kalau RLF tinggi, cek coverage hole & too late HO."}
         ],
-        checklist: ["Erab Drop <0.5%", "RNL <70%", "TNL <30%", "HOSR >98%"]
+        checklist: ["Erab Drop <0.5%", "RNL <70%", "TNL <30%", "HOSR >98%","Huawei: L.E-RAB.AbnormRel.TNL.Load = 0", "Huawei: L.E-RAB.AbnormRel.TNL.PreEmp = 0", "No SCTP_LINK_FAULT alarm"]
     },
     "HOSR (Intra + Inter, LTE to LTE)": {
         domain: "Mobility", gejala: "HP sering drop pas lagi jalan/mobil. Di KPI HOSR <95%.",
